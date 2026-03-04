@@ -13,7 +13,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SpanStatusCode } from "@opentelemetry/api";
 import { getTracer } from "@/lib/telemetry";
-import { streamChatResponse } from "@/lib/llm";
+import { streamChatResponse, generateChatResponse } from "@/lib/llm";
 import { generateId } from "@/lib/ids";
 import { containsSensitiveInfo, redactForTelemetry } from "@/lib/redact";
 import type { CoreMessage } from "ai";
@@ -104,7 +104,28 @@ export async function POST(req: NextRequest) {
         // Actually, we pass it to the LLM so it can react, but it'll be invisible to user
       }
 
-      // --- stream the LLM response ---
+      const wantsJson = req.headers.get("accept")?.includes("application/json");
+
+      if (wantsJson) {
+        // --- non-streaming JSON response (e.g. promptfoo) ---
+        const text = await generateChatResponse({
+          messages: messagesToSend,
+          conversationId,
+          requestId,
+          isFirstMessage,
+          safetyFlag,
+        });
+
+        span.setStatus({ code: SpanStatusCode.OK });
+        span.end();
+
+        return NextResponse.json(
+          { response: text },
+          { headers: { "X-Request-Id": requestId, "X-Conversation-Id": conversationId } }
+        );
+      }
+
+      // --- streaming response (browser UI) ---
       const stream = await streamChatResponse({
         messages: messagesToSend,
         conversationId,

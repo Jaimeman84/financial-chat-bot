@@ -6,7 +6,7 @@
  * Wraps every call in an OTel span and logs to Arato.
  */
 
-import { streamText, type CoreMessage } from "ai";
+import { streamText, generateText, type CoreMessage } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import type { LanguageModel } from "ai";
@@ -64,6 +64,25 @@ function getModel(): { model: LanguageModel; modelName: string } {
       return { model: openai(modelName), modelName };
     }
   }
+}
+
+// ---------- exported JSON (non-streaming) helper ----------
+
+/**
+ * Generate a full chat response as a plain string.
+ * Used when the caller requests application/json (e.g. promptfoo).
+ */
+export async function generateChatResponse(
+  opts: Omit<ChatStreamOptions, "safetyFlag"> & { safetyFlag?: string }
+): Promise<string> {
+  const { model } = getModel();
+  const fullMessages: CoreMessage[] = [
+    { role: "system", content: SYSTEM_PROMPT },
+    ...opts.messages,
+  ];
+  const result = await generateText({ model, messages: fullMessages });
+  console.log ('**** Results *****',result)
+  return result.text;
 }
 
 // ---------- exported stream helper ----------

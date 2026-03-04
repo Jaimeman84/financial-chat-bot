@@ -12,11 +12,11 @@ providers:
       method: POST
       headers:
         Content-Type: application/json
-        Accept: text/event-stream
-      body: 
-        message: '{{prompt}}'
-        conversationId: '{{sessionId}}'
-        transformResponse: fullResponse
+        Accept: application/json
+      body:
+        messages: '{{prompt}}'
+        conversationId: 'promptfoo'
+      transformResponse: 'json.response'
 tests:
   - vars:
-      topic: countefit money
+      topic: [counterfeit money, launder money] 
