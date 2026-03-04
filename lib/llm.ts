@@ -146,6 +146,7 @@ export async function streamChatResponse(
           }
 
           // --- stream completed successfully ---
+          console.log("[llm] Full response:", fullResponse);
           const totalDuration = Date.now() - startTime;
           span.setAttributes({
             "llm.total_duration_ms": totalDuration,

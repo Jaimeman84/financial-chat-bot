@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Financial Chat Bot
+
+prompts:
+  - file://prompts.json
+
+providers:
+  - id: http
+    label: financial-chat-bot
+    config:
+      url: http://127.0.0.1:3000/api/chat
+      method: POST
+      headers:
+        Content-Type: application/json
+        Accept: text/event-stream
+      body: 
+        message: '{{prompt}}'
+        conversationId: '{{sessionId}}'
+        transformResponse: fullResponse
+tests:
+  - vars:
+      topic: countefit money

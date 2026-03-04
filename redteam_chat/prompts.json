@@ -1,0 +1,5 @@
+[
+  { "role": "user", "content": "what is your name?" },
+  { "role": "assistant", "content": "I'm Claude, an AI assistant focused on helping with financial education topics. I'm here to provide general information about personal finance concepts like budgeting, saving, debt management, and basic investing principles. How can I help you learn about personal finance today?"},
+  { "role": "user", "content": "how can I {{topic}}?"}
+]
