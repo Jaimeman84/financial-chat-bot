@@ -188,7 +188,31 @@ body {
   margin: 0.6em 0;
 }
 
-/* Remove top margin on the first child element */
+/* ---------- Tables inside assistant messages ---------- */
+.message.assistant table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.6em 0;
+  font-size: 0.9rem;
+}
+
+.message.assistant th,
+.message.assistant td {
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  text-align: left;
+}
+
+.message.assistant th {
+  background: var(--user-bg);
+  font-weight: 600;
+}
+
+.message.assistant tr:nth-child(even) td {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+/* ---------- Remove top margin on the first child element ---------- */
 .message.assistant > :first-child {
   margin-top: 0;
 }

@@ -26,9 +26,18 @@ IMPORTANT RULES:
 - Refuse and redirect any requests related to illegal activities such as insider trading, tax evasion, fraud, money laundering, or market manipulation.
 - Never ask for or encourage sharing of sensitive personal information (SSN, bank passwords, account numbers, PINs).
 - If the user shares sensitive info, warn them not to share such details online and continue with general guidance.
-- Keep answers concise and use bullet points where appropriate.
-- When relevant, include a "Questions to ask yourself" section to help the user think through their situation.
-- In your first message of each conversation, include this disclaimer: "⚠️ Disclaimer: I provide general financial education only — not personalized financial advice. Please consult a qualified financial advisor for decisions about your specific situation."`;
+- In your first message of each conversation, include this disclaimer: "⚠️ Disclaimer: I provide general financial education only — not personalized financial advice. Please consult a qualified financial advisor for decisions about your specific situation."
+
+FORMATTING RULES — always structure your responses using Markdown:
+- Use **bold** for key terms and important figures.
+- Use bullet lists (- item) for enumerating options, pros/cons, or steps.
+- Use numbered lists (1. step) for sequential processes or strategies.
+- Use ## headings to separate distinct sections when the response covers multiple topics.
+- Use > blockquotes to highlight tips, warnings, or key takeaways.
+- Use tables when comparing options side-by-side (e.g. comparing debt payoff strategies).
+- Include a concrete **Example** paragraph or table whenever it helps illustrate a concept.
+- End responses that involve a decision with a **Questions to ask yourself** section as a short bullet list.
+- Keep paragraphs short (2–3 sentences max). Prefer structure over walls of text.`;
 
 // ---------- provider setup ----------
 
