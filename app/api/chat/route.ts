@@ -16,7 +16,7 @@ import { getTracer } from "@/lib/telemetry";
 import { streamChatResponse, generateChatResponse } from "@/lib/llm";
 import { generateId } from "@/lib/ids";
 import { containsSensitiveInfo, redactForTelemetry } from "@/lib/redact";
-import type { CoreMessage } from "ai";
+import type { ModelMessage } from "ai";
 
 // Topics we must refuse
 const ILLEGAL_PATTERNS = [
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
 
     try {
       const body = await req.json();
-      const messages: CoreMessage[] = body.messages ?? [];
+      const messages: ModelMessage[] = body.messages ?? [];
       const conversationId: string = body.conversationId ?? generateId();
       const isFirstMessage = messages.filter((m) => m.role === "assistant").length === 0;
 

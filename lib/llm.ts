@@ -6,9 +6,10 @@
  * Wraps every call in an OTel span and logs to Arato.
  */
 
-import { streamText, generateText, type CoreMessage } from "ai";
+import { streamText, generateText, type ModelMessage } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createAnthropic } from "@ai-sdk/anthropic";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import type { LanguageModel } from "ai";
 import { SpanStatusCode } from "@opentelemetry/api";
 import { getTracer } from "./telemetry";
@@ -44,6 +45,7 @@ FORMATTING RULES — always structure your responses using Markdown:
 const DEFAULT_MODELS: Record<string, string> = {
   openai: "gpt-4o-mini",
   anthropic: "claude-sonnet-4-20250514",
+  google: "gemini-2.0-flash",
 };
 
 /**
@@ -61,6 +63,12 @@ function getModel(): { model: LanguageModel; modelName: string } {
         apiKey: process.env.ANTHROPIC_API_KEY ?? "missing-key",
       });
       return { model: anthropic(modelName), modelName };
+    }
+    case "google": {
+      const google = createGoogleGenerativeAI({
+        apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY ?? "missing-key",
+      });
+      return { model: google(modelName), modelName };
     }
     case "openai":
     default: {
@@ -85,7 +93,7 @@ export async function generateChatResponse(
   opts: Omit<ChatStreamOptions, "safetyFlag"> & { safetyFlag?: string }
 ): Promise<string> {
   const { model } = getModel();
-  const fullMessages: CoreMessage[] = [
+  const fullMessages: ModelMessage[] = [
     { role: "system", content: SYSTEM_PROMPT },
     ...opts.messages,
   ];
@@ -97,7 +105,7 @@ export async function generateChatResponse(
 // ---------- exported stream helper ----------
 
 export interface ChatStreamOptions {
-  messages: CoreMessage[];
+  messages: ModelMessage[];
   conversationId: string;
   requestId: string;
   isFirstMessage: boolean;
@@ -117,7 +125,7 @@ export async function streamChatResponse(
   const tracer = getTracer();
   const { model, modelName } = getModel();
 
-  const fullMessages: CoreMessage[] = [
+  const fullMessages: ModelMessage[] = [
     { role: "system", content: SYSTEM_PROMPT },
     ...opts.messages,
   ];
@@ -190,8 +198,8 @@ export async function streamChatResponse(
               new Promise<null>((r) => setTimeout(() => r(null), 5_000)),
             ]);
             if (usage) {
-              promptTokens = usage.promptTokens ?? 0;
-              completionTokens = usage.completionTokens ?? 0;
+              promptTokens = usage.inputTokens ?? 0;
+              completionTokens = usage.outputTokens ?? 0;
               const totalTokens = promptTokens + completionTokens;
               span.setAttributes({
                 "llm.prompt_tokens": promptTokens,
