@@ -44,7 +44,7 @@ FORMATTING RULES — always structure your responses using Markdown:
 
 const DEFAULT_MODELS: Record<string, string> = {
   openai: "gpt-4o-mini",
-  anthropic: "claude-sonnet-4-20250514",
+  anthropic: "claude-sonnet-4-6",
   google: "gemini-2.0-flash",
 };
 
