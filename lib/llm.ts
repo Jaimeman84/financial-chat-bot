@@ -48,6 +48,17 @@ const DEFAULT_MODELS: Record<string, string> = {
   google: "gemini-2.0-flash",
 };
 
+const CONTEXT_LIMITS: Record<string, number> = {
+  openai: 128_000,
+  anthropic: 200_000,
+  google: 1_000_000,
+};
+
+export function getContextLimit(): number {
+  const provider = (process.env.LLM_PROVIDER ?? "openai").toLowerCase();
+  return CONTEXT_LIMITS[provider] ?? CONTEXT_LIMITS.openai;
+}
+
 /**
  * Build the AI SDK LanguageModel for the configured provider + model.
  * Reads LLM_PROVIDER (openai | anthropic) and the matching API key env var.

@@ -14,11 +14,29 @@ function browserUUID(): string {
   return crypto.randomUUID();
 }
 
+const SYSTEM_PROMPT_TOKENS = 500;
+
+function estimateTokens(msgs: Message[]): number {
+  return (
+    SYSTEM_PROMPT_TOKENS +
+    msgs
+      .filter((m) => m.role !== "error")
+      .reduce((sum, m) => sum + Math.ceil(m.content.length / 4), 0)
+  );
+}
+
+function formatTokens(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `${Math.round(n / 1_000)}K`;
+  return String(n);
+}
+
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [conversationId, setConversationId] = useState(browserUUID);
+  const [contextLimit, setContextLimit] = useState(200_000);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom when new messages arrive
@@ -59,6 +77,9 @@ export default function ChatPage() {
             conversationId,
           }),
         });
+
+        const limitHeader = res.headers.get("X-Model-Context-Limit");
+        if (limitHeader) setContextLimit(Number(limitHeader));
 
         if (!res.ok) {
           let errBody: string;
@@ -205,6 +226,27 @@ export default function ChatPage() {
           {isStreaming ? "…" : "Send"}
         </button>
       </form>
+
+      {/* Token usage bar */}
+      {messages.length > 0 && (() => {
+        const estimated = estimateTokens(messages);
+        const pct = Math.min(Math.round((estimated / contextLimit) * 100), 100);
+        const level = pct >= 90 ? "danger" : pct >= 70 ? "warning" : "";
+        return (
+          <div className="token-bar">
+            <div className="token-bar-track">
+              <div className={`token-bar-fill ${level}`} style={{ width: `${pct}%` }} />
+            </div>
+            <div className={`token-bar-label ${level}`}>
+              <span>
+                {pct >= 90 && "⚠ Approaching limit — consider starting a new chat · "}
+                ~{formatTokens(estimated)} / {formatTokens(contextLimit)} tokens
+              </span>
+              <span>{pct}%</span>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

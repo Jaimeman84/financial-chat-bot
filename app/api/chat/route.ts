@@ -13,7 +13,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SpanStatusCode } from "@opentelemetry/api";
 import { getTracer } from "@/lib/telemetry";
-import { streamChatResponse, generateChatResponse } from "@/lib/llm";
+import { streamChatResponse, generateChatResponse, getContextLimit } from "@/lib/llm";
 import { generateId } from "@/lib/ids";
 import { containsSensitiveInfo, redactForTelemetry } from "@/lib/redact";
 import type { ModelMessage } from "ai";
@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
 
         return NextResponse.json(
           { response: text },
-          { headers: { "X-Request-Id": requestId, "X-Conversation-Id": conversationId } }
+          { headers: { "X-Request-Id": requestId, "X-Conversation-Id": conversationId, "X-Model-Context-Limit": String(getContextLimit()) } }
         );
       }
 
@@ -143,6 +143,7 @@ export async function POST(req: NextRequest) {
           "Cache-Control": "no-cache",
           "X-Request-Id": requestId,
           "X-Conversation-Id": conversationId,
+          "X-Model-Context-Limit": String(getContextLimit()),
         },
       });
     } catch (error) {
