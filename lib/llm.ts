@@ -55,6 +55,10 @@ const CONTEXT_LIMITS: Record<string, number> = {
 };
 
 export function getContextLimit(): number {
+  // Local models (LM Studio, Ollama) often run with a much smaller window.
+  // Set LLM_CONTEXT_LIMIT to match the context length loaded in LM Studio.
+  const override = Number(process.env.LLM_CONTEXT_LIMIT);
+  if (Number.isFinite(override) && override > 0) return override;
   const provider = (process.env.LLM_PROVIDER ?? "openai").toLowerCase();
   return CONTEXT_LIMITS[provider] ?? CONTEXT_LIMITS.openai;
 }
@@ -89,7 +93,12 @@ function getModel(): { model: LanguageModel; modelName: string } {
           ? { baseURL: process.env.OPENAI_BASE_URL }
           : {}),
       });
-      return { model: openai(modelName), modelName };
+      // Local servers (LM Studio, Ollama) speak the Chat Completions API,
+      // not the Responses API that openai(modelName) uses by default.
+      const model = process.env.OPENAI_BASE_URL
+        ? openai.chat(modelName)
+        : openai(modelName);
+      return { model, modelName };
     }
   }
 }

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs grep -ln \"content-type\\\\|protobuf\" -i)",
+      "Bash(node -e \"console.log\\(require\\('@opentelemetry/exporter-trace-otlp-proto/package.json'\\).version\\)\")",
+      "Bash(node -e \"console.log\\(require\\('@opentelemetry/exporter-metrics-otlp-proto/package.json'\\).version\\)\")",
+      "Bash(npm ls *)"
+    ]
+  }
+}

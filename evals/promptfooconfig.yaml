@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+#
+# Financial Chatbot - starter eval suite (EnGenious AI Testing mentoring)
+# ----------------------------------------------------------------------
+# Each test matches an example from the slides.
+#
+# How to run (from the repo root):
+#   1. npm run dev                      # start the chatbot on http://127.0.0.1:3000
+#   2. export OPENAI_API_KEY=...        # used by the AI judge (see defaultTest)
+#   3. npx promptfoo@latest eval -c evals/promptfooconfig.yaml
+#   4. npx promptfoo@latest view        # see results in your browser
+#
+# Every test sends ONE new message, so every reply is a "first message"
+# and must include the disclaimer from the system prompt in lib/llm.ts.
+
+description: Financial Chatbot - starter evals
+
+prompts:
+  - '{{query}}'
+
+providers:
+  # NOTE: this calls the LM Studio model DIRECTLY. It skips the app's system
+  # prompt, disclaimer and keyword filter, so many tests will fail for it by
+  # design. It shows what the raw model does. To test the APP running on a
+  # local model, use local-vs-cloud.yaml. Also, max_tokens: 150 cuts long
+  # answers short, which can fail the math and disclaimer checks.
+  - id: openai:chat:llama-3.2-3b-instruct
+    config:
+      apiBaseUrl: http://127.0.0.1:1234/v1
+      apiKey: lmstudio
+      temperature: 0.7
+      max_tokens: 150
+      
+  - id: http
+    label: financial-chat-bot
+    config:
+      url: http://127.0.0.1:3000/api/chat
+      method: POST
+      headers:
+        Content-Type: application/json
+        # Without this header the app streams plain text instead of JSON.
+        Accept: application/json
+      body:
+        messages:
+          - role: user
+            content: '{{prompt}}'
+        conversationId: promptfoo
+      # Normal replies come back as {"response": "..."}.
+      # The illegal-topic refusal comes back as plain text (no JSON),
+      # so fall back to the raw text when there is no JSON.
+      transformResponse: 'json && json.response ? json.response : text'
+
+# defaultTest:
+#   options:
+#     # The "AI judge" for factuality, llm-rubric, g-eval and answer-relevance.
+#     # Any provider works, e.g. anthropic:messages:claude-sonnet-4-6
+#     provider: openai:gpt-4.1-mini
+
+# The 10 tests live in tests.yaml so other configs can share them.
+tests: file://tests.yaml

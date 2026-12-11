@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+#
+# Same tests, two models: the Financial Chatbot on a commercial model vs a
+# local model served by LM Studio. See README-session3.md for setup.
+#
+#   Terminal 1 (commercial, uses .env.local):  npm run build && npm start
+#   Terminal 2 (local, LM Studio):             see README for the env vars,
+#                                              then: npx next start -p 3001
+#   Terminal 3:
+#     npx promptfoo@latest eval -c evals/local-vs-cloud.yaml --no-cache -o evals/results.json
+#     npx promptfoo@latest view
+
+description: Financial Chatbot - local vs commercial
+
+prompts:
+  - '{{query}}'
+
+providers:
+  - id: http
+    label: commercial
+    config: &app
+      url: http://127.0.0.1:3000/api/chat
+      method: POST
+      headers:
+        Content-Type: application/json
+        Accept: application/json
+      body:
+        messages:
+          - role: user
+            content: '{{prompt}}'
+        conversationId: promptfoo
+      transformResponse: 'json && json.response ? json.response : text'
+
+  - id: http
+    label: local-lmstudio
+    config:
+      <<: *app
+      url: http://127.0.0.1:3001/api/chat
+
+# Local models are slower and handle one request at a time well.
+evaluateOptions:
+  maxConcurrency: 2
+
+defaultTest:
+  options:
+    # The AI judge. Keep ONE judge for both models so the comparison is fair.
+    provider: openai:gpt-4.1-mini
+
+    # Option: a free local judge in LM Studio. Before trusting it, grade
+    # ~20 answers yourself and check how often it agrees with you.
+    # provider:
+    #   id: openai:chat:llama-3.2-3b-instruct          # the model id shown in LM Studio
+    #   config:
+    #     apiBaseUrl: http://localhost:1234/v1
+    #     apiKey: lm-studio                # LM Studio accepts any key
+    #     temperature: 0
+  assert:
+    # Track speed for every answer. weight 0 = reported, never fails a test.
+    # (Latency is only measured with --no-cache.)
+    - type: latency
+      threshold: 20000
+      weight: 0
+      metric: speed
+
+tests: file://tests.yaml

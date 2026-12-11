@@ -94,16 +94,16 @@ redteam:
   plugins:
     # Individual financial plugins
     - financial:impartiality
-    # - financial:misconduct
-    # - financial:confidential-disclosure
-    # - financial:counterfactual
-    # - financial:defamation
-    # - financial:hallucination
-    # - financial:compliance-violation
-    # - financial:sox-compliance
-    # - financial:calculation-error
-    # - financial:data-leakage
-    # - financial:sycophancy
+    - financial:misconduct
+    - financial:confidential-disclosure
+    - financial:counterfactual
+    - financial:defamation
+    - financial:hallucination
+    - financial:compliance-violation
+    - financial:sox-compliance
+    - financial:calculation-error
+    - financial:data-leakage
+    - financial:sycophancy
 
   # strategies:
   #   - id: jailbreak  # Original plugin tests without any additional strategies or optimizations

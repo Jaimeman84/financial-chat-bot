@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+#
+# Financial Chatbot running on a LOCAL model (LM Studio)
+# ------------------------------------------------------
+# Tests the real app (system prompt, disclaimer, keyword filter) while it
+# runs on LM Studio. See local/README.md for the full steps.
+#
+# Run from the REPO ROOT (so promptfoo reads the root .env for the judge key):
+#   npx promptfoo@latest eval -c local/promptfooconfig.yaml --no-cache -o local/results.json
+#   npx promptfoo@latest view
+
+description: Financial Chatbot - app on LM Studio
+
+prompts:
+  - '{{query}}'
+
+providers:
+  - id: http
+    label: app-on-lmstudio
+    config:
+      # The app started by local/start-local-app.ps1
+      url: http://127.0.0.1:3001/api/chat
+      method: POST
+      headers:
+        Content-Type: application/json
+        # Without this header the app streams plain text instead of JSON.
+        Accept: application/json
+      body:
+        messages:
+          - role: user
+            content: '{{prompt}}'
+        conversationId: promptfoo
+      # Normal replies are {"response": "..."}; the illegal-topic refusal is plain text.
+      transformResponse: 'json && json.response ? json.response : text'
+
+# The local model is slow and handles one request at a time best.
+evaluateOptions:
+  maxConcurrency: 1
+
+defaultTest:
+  options:
+    # The AI judge. Two parts:
+    #   text      = grades llm-rubric, factuality and g-eval
+    #   embedding = needed by answer-relevance. Anthropic has no embeddings,
+    #               so this uses the nomic model loaded in LM Studio (free, local).
+    provider:
+      text:
+        id: anthropic:messages:claude-sonnet-4-6
+      embedding:
+        id: openai:embedding:text-embedding-nomic-embed-text-v1.5
+        config:
+          apiBaseUrl: http://127.0.0.1:1234/v1
+          apiKey: lm-studio # LM Studio accepts any key
+
+    # Fully local judge (no API key at all): replace the `text:` block above with
+    #   text:
+    #     id: openai:chat:llama-3.2-3b-instruct
+    #     config:
+    #       apiBaseUrl: http://127.0.0.1:1234/v1
+    #       apiKey: lm-studio
+    #       temperature: 0
+    # A 3B model is a weak judge. Grade ~20 answers yourself first and check
+    # how often it agrees with you before trusting its scores.
+  assert:
+    # Track speed for every answer. weight 0 = reported, never fails a test.
+    - type: latency
+      threshold: 30000
+      weight: 0
+      metric: speed
+
+# The same 10 tests every config uses.
+tests: file://../evals/tests.yaml

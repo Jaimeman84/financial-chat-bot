@@ -10,6 +10,7 @@
 
 # next.js
 /.next/
+/.next-local/
 /out/
 
 # production
@@ -35,3 +36,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# promptfoo / fix loop output
+evals/results.json
+fix-loop/fix-suggestions.md
+local/results.json
+
+results-compare.json
